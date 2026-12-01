@@ -138,7 +138,7 @@ Carol pays Alice 4.00
 
 ### The same with spaces
 
-A fresh group again, and this time the problem is the space after the comma:
+A fresh group again, this time with a space after the comma between names:
 
 ```bash
 python -m fairshare init Alice Bob Carol

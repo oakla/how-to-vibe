@@ -12,10 +12,9 @@ Rough time: about 2 hours (3 with the mission). You'll build `Workspace.resolve`
 Milestone A: "my agent fixed a bug". Driven by a scripted model, your harness lists the
 playground, runs the tests and sees `test_f_to_c` fail, reads `temperature.py`, fixes an
 operator-precedence bug with one exact edit, and runs the tests again: `7 passed`. Every
-read, edit and command goes through code you wrote, and the CLI asks you before each one
-that could change something. You will also catch the same script claiming success after
-you refused its edit, and see why "the file tools stay in their folder" does not mean "the
-agent is safe".
+read, edit and command goes through code you wrote. You will also catch the same script
+claiming success after you refused its edit, and see why file tools that stay in their
+folder do not make the agent safe.
 
 ## New words
 
@@ -53,10 +52,10 @@ python course.py demo
 
 **Debrief.** Line numbers let you aim, and the window with its note ("showing lines 9-11
 of 25; call read_file with start_line=12 to see more") kept the output short. The failed
-edit changed nothing and told you exactly how to fix the call. In our run, reading the
-first 400 lines of the log added about 5,200 tokens to every later request and still
-showed only a third of the file; the search that answered the question added about 230.
-(The be-the-model view shortens long results for your eyes; a model gets them in full.)
+edit changed nothing and said exactly how to fix the call. In our run, reading the first
+400 lines of the log added about 5,200 tokens to every later request and showed only a
+third of the file; the search that answered the question added about 230. (The
+be-the-model view shortens long results for you; a model gets them in full.)
 
 ## Concepts
 
@@ -100,10 +99,9 @@ default), whatever the tool. Every token a tool returns is sent again on every l
 
 ### Commands that cannot hang
 
-The provided `_run_shell` closes stdin, so a command that waits for keyboard input fails
+The provided `_run_shell` closes stdin, so a command waiting for keyboard input fails
 instead of hanging, and it stops a command (and anything it started) after a timeout. Your
-`run_command` reports the exit code first, then stdout and stderr, so the model can tell
-success from failure.
+`run_command` reports the exit code first, so the model can tell success from failure.
 
 ### Read-only or not; bash or dedicated tools
 
@@ -141,8 +139,8 @@ permission rules and a scrubbed environment, and explains real sandboxes.
 Write the stubs in `mini_agent/coding_tools.py` (`Workspace.resolve`, `read_file`,
 `write_file`, `edit_file`, `run_command`) and `truncate` in `mini_agent/tools.py`, then add
 one line to `Agent.execute_tool_call`. The docstrings give the exact formats. `list_files`
-and `search` are provided: read them, because they use `resolve` and show the conventions.
-Some stubs list later additions (`run_command` shows step 4's line): ignore those for now.
+and `search` are provided: read them, as they use `resolve` and show the conventions. Some
+stubs list later additions (`run_command` shows step 4's line): ignore those for now.
 
 **Part A: confinement, reading and writing.** The tests in
 `tests/test_step03_coding_tools.py` check (part of each test's name in brackets):
@@ -311,19 +309,13 @@ Add surrounding lines until the text matches once. Replacing all three could cha
 the model never looked at.
 </details>
 
-<details><summary>3. Why keep both the head and the tail of a long test log?</summary>
-
-The head shows what ran; the tail shows how it ended, where pytest prints its summary and
-the end of each traceback.
-</details>
-
-<details><summary>4. After this step, is your agent sandboxed?</summary>
+<details><summary>3. After this step, is your agent sandboxed?</summary>
 
 No. The file tools are confined to the workspace, but `run_command` can read, write or
 delete anything your account can. Step 4 adds guard rails.
 </details>
 
-<details><summary>5. When would you give an agent nothing but bash?</summary>
+<details><summary>4. When would you give an agent nothing but bash?</summary>
 
 When breadth matters more than control and the agent runs somewhere disposable, such as a
 container. You give up gating, auditing and parallel runs of individual actions.
@@ -340,8 +332,7 @@ would you change in its description or its errors to prevent that?
   file that changed since the model last read it.
 - Syntax check: after an edit to a `.py` file, try `compile()` on the new text and refuse
   the edit if it does not parse, as SWE-agent does.
-- Make a description worse (set `EDIT_FILE_DESCRIPTION` to `"Edit a file."`), then play
-  the model. What do you get wrong without the full description?
+- Set `EDIT_FILE_DESCRIPTION` to `"Edit a file."` and play the model. What goes wrong?
 - Read the [SWE-agent paper](https://arxiv.org/abs/2405.15793v3) and its
   [ACI documentation](https://princeton-nlp.github.io/SWE-agent/background/aci), and
   [mini-SWE-agent](https://github.com/SWE-agent/mini-swe-agent) for the bash-only extreme.

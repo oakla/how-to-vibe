@@ -413,8 +413,8 @@ git grep -n -e "--split" README.md ISSUES.md
 ```
 
 ```
-ISSUES.md:143:python -m fairshare add Bob 9 snacks --split "Alice, Bob"
-ISSUES.md:191:- `--shares` and `--split` can't be used together (clear error).
+ISSUES.md:145:python -m fairshare add Bob 9 snacks --split "Alice, Bob"
+ISSUES.md:193:- `--shares` and `--split` can't be used together (clear error).
 README.md:35:Use `--split` when only some people share it:
 README.md:38:python -m fairshare add Bob 12 wine --split "Alice,Bob"
 README.md:90:that, unless you use `--split`:

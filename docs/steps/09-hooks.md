@@ -66,7 +66,7 @@ Tool hooks have a matcher: a regular expression that must match the whole tool n
 
 ### Hooks as shell commands
 
-Most hooks are scripts, so `command_hook` follows Claude Code's convention: the harness runs the command, writes the event as JSON to its standard input, and reads the exit code.
+`command_hook` follows Claude Code's convention for script hooks: the harness runs the command, writes the event as JSON to its standard input, and reads the exit code.
 
 ```json
 {"hook_event_name": "pre_tool_use", "tool_name": "edit_file",
@@ -237,7 +237,7 @@ Claude Code reads hooks from its settings files (user, shared project `.claude/s
 }
 ```
 
-And two of the same gates in Claude Code's format, in `.claude/settings.json` (the scripts themselves would need adapting to Claude Code's tool names and input fields):
+And two of the same gates in Claude Code's format, in `.claude/settings.json` (the scripts would need adapting to Claude Code's tool names and inputs):
 
 ```json
 {
@@ -286,7 +286,7 @@ Journal prompt: pick a rule from an AGENTS.md or CLAUDE.md you have seen or writ
 
 <details><summary>Stretch exercises and reading</summary>
 
-- Close the side door: make `require_tests_pass.py` fail when pytest reports skipped tests and, in a git repository, when test files have changed.
+- Close the side door by extending `require_tests_pass.py` as in answer 3 above.
 - Let a command hook print `{"decision": "block", "reason": "..."}` on stdout as an alternative to exit code 2, as Claude Code allows for some events.
 - Run `python -m mini_agent --model demo:hooks --mode yolo`: no permission prompts at all, and the hooks still stop the shortcuts.
 - Read the [hooks guide](https://code.claude.com/docs/en/hooks-guide.md), [Best practices for Claude Code](https://code.claude.com/docs/en/best-practices), and [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude).
