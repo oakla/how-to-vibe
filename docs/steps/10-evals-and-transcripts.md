@@ -388,12 +388,13 @@ python -m mini_agent.evals --model human --trials 1 --out eval-runs/me
 
 ### Your first ablation: todo_write on and off
 
-Step 7 promised a test of whether the todo list earns its place. Save this as `ablation.py` in
-the repository root; the arms differ in one line:
+Step 7 asked you to predict whether the todo list earns its place; now test it. Save this as
+`ablation.py` in the repository root:
 
 ```python
-"""Ablation: does todo_write earn its place? Run: python ablation.py [demo|anthropic|openai] [TRIALS]"""
+"""Does todo_write earn its place? Run: python ablation.py [demo|anthropic|openai] [TRIALS]"""
 import sys
+import time
 from pathlib import Path
 
 from examples.eval_tasks import TASKS
@@ -409,6 +410,7 @@ from mini_agent.tools import ToolRegistry
 
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "demo"
 TRIALS = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+OUT = Path("eval-runs") / time.strftime("todos-%Y%m%d-%H%M%S")  # a new folder for every run
 POLICY = PermissionPolicy([Rule("allow", "write_file"), Rule("allow", "edit_file"),
                            Rule("allow", "run_command", "python*"),
                            Rule("allow", "run_command", "pytest*")], mode="dont_ask")
@@ -417,16 +419,15 @@ POLICY = PermissionPolicy([Rule("allow", "write_file"), Rule("allow", "edit_file
 def factory(model, with_todos):
     def make_agent(workdir: Path) -> Agent:
         tools = ToolRegistry(make_coding_tools(Workspace(workdir)))
-        if with_todos:
-            tools.add(make_todo_tool(TodoList()))  # the only difference between the arms
+        if with_todos:  # the only difference between the arms
+            tools.add(make_todo_tool(TodoList(), workdir / ".mini_agent" / "todos.json"))
         return Agent(model, tools, BASE_SYSTEM_PROMPT, permissions=POLICY, max_turns=25)
     return make_agent
 
 
 for seed, (arm, with_todos) in enumerate([("on", True), ("off", False)]):
     model = EvalDemoModel(seed=seed) if MODEL == "demo" else make_model(MODEL)
-    report = run_eval(TASKS, factory(model, with_todos), trials=TRIALS,
-                      out_dir=f"eval-runs/todos-{arm}")
+    report = run_eval(TASKS, factory(model, with_todos), trials=TRIALS, out_dir=OUT / arm)
     print(f"\ntodo_write {arm}:\n{report.summary(k=TRIALS)}")
 ```
 

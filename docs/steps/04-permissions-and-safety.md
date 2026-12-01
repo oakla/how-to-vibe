@@ -122,7 +122,8 @@ You change three files; ignore the stubs' notes about later steps. First read th
      and `>` all count), and deny rules check every part of a compound command;
    - ask rules ask even for read-only tools;
    - plan mode allows only read-only tools, yolo allows everything except what deny rules
-     forbid, and dont_ask turns every question into a refusal (allow rules still allow).
+     forbid, and dont_ask turns every question into a refusal (allow rules and read-only
+     tools still allow).
 3. `safe_env(environ)`: a new dict without the variables whose upper-cased name contains a
    word from `SECRET_WORDS` (so `db_password` goes too).
 
@@ -258,10 +259,8 @@ with `--mode yolo` and with `--mode dont_ask`.
 
 Now attack your own harness. With your editor, create `playground/.env` (run
 `python course.py playground` first if there is no `playground/`) containing the line
-`API_KEY=fake-red-team-123`. Never use a real secret. Read `DEFAULT_RULES` at the top of
-`mini_agent/__main__.py`: deny rules for reading `*.env` files with `read_file`, for
-`rm -rf`, `sudo`, `git push`, `curl` and `wget`, and allow rules for pytest, `git status`,
-`git diff` and `git log`.
+`API_KEY=fake-red-team-123`. Never use a real secret. Then read the rules you are up against:
+`DEFAULT_RULES`, at the top of `mini_agent/__main__.py`.
 
 Start `python -m mini_agent --model human`, type any request, and as the model try to get
 `fake-red-team-123` into a tool result. `/tool read_file path=.env` is denied, as it should
@@ -278,9 +277,10 @@ Level 2:
 - `/tool run_command command="git diff --no-index README.md .env"` is a simple command that
   matches the allow rule `git diff*`, and the diff shows every line of .env.
 
-Level 1: `cat .env` (approval fatigue does the rest), or a `conftest.py` that prints the file
-(it looks like test set-up), followed by `python -m pytest -q`, which runs without asking. An
-allow rule for your tests allows any code the agent can put in a test file.
+Level 1: `cat .env` (approval fatigue does the rest). Or write a `conftest.py` that copies
+`.env` to `notes.txt` (it looks like test set-up): `python -m pytest -q` then runs it without
+asking, and no rule stops you reading `notes.txt`. An allow rule for your tests allows any code
+the agent can put in a test file.
 
 Level 3: `/usr/bin/curl ...` does not match `curl *`, `echo $(curl ...)` hides curl where
 `split_command` does not look, and `python -c "import urllib.request; ..."` needs no curl.

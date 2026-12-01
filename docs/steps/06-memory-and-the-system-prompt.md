@@ -38,7 +38,8 @@ At `you >`, ask: `How do I run the tests here, what units does this project use,
 today's date?` Read the system prompt at the top of the screen, then answer as the model.
 Which question can you answer from what you see? Use tools until you can answer the first two
 (`/tool list_files`, then `/tool read_file path=...`), counting your calls, then `/quit`. Now
-ask the same question in the finished agent and read its system prompt before you answer:
+ask the same question in the finished agent (instead of the intro's suggested task), and read
+its system prompt before you answer:
 
 ```bash
 python course.py demo
@@ -96,8 +97,8 @@ Your agent reads both.
 
 What belongs in one: commands (build, test, lint), conventions and gotchas. Keep it short and
 include only what the agent cannot learn by reading the repository; Claude Code's guide
-suggests under 200 lines. The playground's AGENTS.md has three lines: the test command, a
-style rule and the units. A personal file (here `~/.mini_agent/AGENTS.md`, which the CLI
+suggests under 200 lines. The playground's AGENTS.md has three short rules: the test command,
+a style rule and the units. A personal file (here `~/.mini_agent/AGENTS.md`, which the CLI
 passes as `user_memory`) holds preferences for all your projects.
 
 ### The agent's own notes, and memory poisoning

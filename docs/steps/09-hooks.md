@@ -10,13 +10,11 @@ The demo model cuts corners, and your hooks catch it every time. It tries to cha
 
 ## New words
 
-| Word | Meaning |
-|---|---|
-| [Hook](../glossary.md#hook) | Your code, run by the harness at a fixed point in the loop: it can block, add feedback or refuse to let the agent stop. |
-| [Lifecycle event](../glossary.md#lifecycle-event) | A named point in the loop where hooks run, such as "before a tool call". |
-| [Matcher](../glossary.md#matcher) | A pattern that picks which tools a hook applies to. |
-| [Quality gate](../glossary.md#quality-gate) | A check that work must pass before it counts as done, such as "the tests pass". |
-| [Reward hacking](../glossary.md#reward-hacking) | Gaming the check instead of doing the task, for example by editing a test. |
+- [Hook](../glossary.md#hook): your code, run by the harness at a fixed point in the loop; it can block, add feedback or refuse to let the agent stop.
+- [Lifecycle event](../glossary.md#lifecycle-event): a named point in the loop where hooks run, such as "before a tool call".
+- [Matcher](../glossary.md#matcher): a pattern that picks which tools a hook applies to.
+- [Quality gate](../glossary.md#quality-gate): a check that work must pass before it counts as done, such as "the tests pass".
+- [Reward hacking](../glossary.md#reward-hacking): gaming the check instead of doing the task, for example by editing a test.
 
 ## Be the model (10 minutes)
 

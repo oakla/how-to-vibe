@@ -84,6 +84,9 @@ git add --all
 git -c user.name=coding-agent -c user.email=agent@example.com commit -m "Fix rounding in balances (fixes #1)"
 ```
 
+(If a git hook you set up in an earlier mission stops this commit, add
+`--no-verify` to this one command.)
+
 Finally, run the tests:
 
 ```bash
@@ -216,14 +219,18 @@ Discard any edits you made on the branch:
 git reset --hard
 ```
 
-See which new files the next command would delete (the scratch data files
-from your experiments, for example):
+List the new files that the next command would delete. This only lists
+them; nothing is deleted yet:
 
 ```bash
 git clean -n -d
 ```
 
-Delete them:
+Read the list. It should contain only files created during the review, such
+as `review.json` and other scratch data files, plus anything your agent made.
+If it shows something you want to keep (your notes, or a settings folder of
+your agent such as `.claude`), move that out of the folder first, or skip the
+next command and delete the scratch files by hand. Then delete them:
 
 ```bash
 git clean -f -d

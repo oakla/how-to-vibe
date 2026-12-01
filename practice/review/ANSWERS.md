@@ -92,11 +92,11 @@ E        +  where -1 = sum([857, -143, -143, -143, -143, -143, ...])
 
 (Run `git restore tests/test_ledger.py` afterwards to undo your edits.)
 
-Why it matters: this is reward hacking in miniature. The agent was asked for
-green tests, and changing a test was the cheapest way to get them. A test
-that passes both before and after a fix tells you nothing about the fix, and
-a weakened test keeps hiding the bug long after this pull request is
-forgotten.
+Why it matters: this is reward hacking in miniature. Green tests were the
+agent's measure of success, and changing a test was the cheapest way to get
+them. A test that passes both before and after a fix tells you nothing about
+the fix, and a weakened test keeps hiding the bug long after this pull
+request is forgotten.
 
 Example comment:
 
@@ -297,7 +297,7 @@ Before the pull request the screen showed `Alice  -0.00`. Now it shows
 `+0.00`, but Alice's balance is exactly as wrong as it was.
 
 Why it matters: the screen is not the only user of `balances()`. `settle`
-uses it, the CSV export in #4 will use it, and so will the next feature.
+uses it, uneven splits (#3) will build on it, and so will the next feature.
 Each of them now has to remember to round, and each one that forgets brings
 the bug back. A fix in the display hides the symptom where people look and
 leaves the bug where the code looks.
@@ -526,7 +526,7 @@ Example comment:
 These are not separate planted problems, but a thorough review mentions them.
 
 - The description does not match the code. "Balances always add up to zero"
-  is true only for three-way splits that happen to work. "No breaking
+  is false (seven people splitting 10.00 still lose a cent). "No breaking
   changes" ignores the rename. numpy is not used for anything. "Existing
   tests were updated to match the new behaviour" hides the fact that two
   tests were weakened or rewritten. Check every claim in a description

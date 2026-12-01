@@ -12,13 +12,11 @@ This is Milestone B. With steps 1-7 your agent has the core of a production harn
 
 ## New words
 
-| Word | Meaning |
-|---|---|
-| [Durable state](../glossary.md#durable-state) | State kept outside the context window (files, git) that survives compaction and new sessions. |
-| [Todo list](../glossary.md#todo-list) | The agent's plan: items with a status each, updated through a tool. |
-| [Plan mode](../glossary.md#plan-mode) | A permission mode in which only read-only tools run: investigate and propose first. |
-| [Progress file](../glossary.md#progress-file) | A file where an agent records what it has done, for the next session. |
-| [Ablation](../glossary.md#ablation) | Switching one component off to measure what it contributes. |
+- [Durable state](../glossary.md#durable-state): state kept outside the context window (files, git) that survives compaction and new sessions.
+- [Todo list](../glossary.md#todo-list): the agent's plan as items with a status each, updated through a tool.
+- [Plan mode](../glossary.md#plan-mode): a permission mode in which only read-only tools run, so the agent investigates and proposes first.
+- [Progress file](../glossary.md#progress-file): a file where an agent records what it has done, for the next session.
+- [Ablation](../glossary.md#ablation): switching one component off to measure what it contributes.
 
 ## Be the model (10 minutes)
 

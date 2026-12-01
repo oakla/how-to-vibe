@@ -34,7 +34,8 @@ Everything after `--` goes to the agent: here, compact at about 3,000 tokens ins
 python course.py demo -- --compact-at 3000
 ```
 
-1. At `you >`, ask: `Read logs/server.log and tell me which errors happened.`
+1. At `you >`, ask this instead of the intro's suggested task:
+   `Read logs/server.log and tell me which errors happened.`
 2. As the model, read the log in small windows: `/tool read_file path=logs/server.log
    max_lines=25`, then the same with `start_line=26`, `start_line=51` and so on. Remember
    what you see.
@@ -260,7 +261,7 @@ Read the transcript:
 <details><summary>Answers</summary>
 
 1. The CLI keeps the last six messages as they are, including three 100-line windows of
-   about 1,700 tokens each.
+   about 1,600 tokens each.
 2. The start of the conversation changed, so the cached prefix no longer matches. Compaction
    is rare, and the tools and system prompt at the very start still match.
 3. The six kept messages alone exceed the budget, so every new tool result pushes it over

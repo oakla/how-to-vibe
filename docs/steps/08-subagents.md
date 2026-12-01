@@ -10,12 +10,10 @@ The demo's parent model sends two independent questions to two sub-agents in a s
 
 ## New words
 
-| Word | Meaning |
-|---|---|
-| [Sub-agent](../glossary.md#subagent) | An agent started by another agent, with a fresh context and chosen tools; only its final report comes back. Claude Code writes "subagent". |
-| [Context isolation](../glossary.md#context-isolation) | Doing the reading in a separate context, so the parent's window holds conclusions instead of raw material. |
-| [Orchestrator-worker](../glossary.md#orchestrator-worker) | One model splits a job, hands the parts to workers and combines their results. |
-| [Parallel tool calls](../glossary.md#parallel-tool-calls) | Several tool calls from one response, run at the same time; the results still go back in one message, in order. |
+- [Sub-agent](../glossary.md#subagent): an agent started by another agent, with a fresh context and chosen tools; only its final report comes back. Claude Code writes "subagent".
+- [Context isolation](../glossary.md#context-isolation): doing the reading in a separate context, so the parent's window holds conclusions instead of raw material.
+- [Orchestrator-worker](../glossary.md#orchestrator-worker): one model splits a job, hands the parts to workers and combines their results.
+- [Parallel tool calls](../glossary.md#parallel-tool-calls): several tool calls from one response, run at the same time; the results still go back in one message, in order.
 
 ## Be the model (10 minutes)
 
