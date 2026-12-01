@@ -23,7 +23,7 @@ Your agent has no `task` tool yet, so use the finished one, with yourself as the
 python course.py demo
 ```
 
-1. As the user, type: `Which functions in temperature.py have no tests? Use a sub-agent.`
+1. The intro suggests a bug fix; ignore that. As the user, type: `Which functions in temperature.py have no tests? Use a sub-agent.`
 2. As the parent model, delegate the way busy people do: type `/tool task`, then the description `check tests` and the prompt `Check which ones are untested.`
 3. You are now the sub-agent. Look closely: a different system prompt ("You are a sub-agent..."), a few read-only tools, and a conversation one message long: the prompt you just wrote. Do the task with only that, then reply with a report.
 4. You are the parent again, and your report is all that came back.
@@ -37,11 +37,15 @@ The user's question never reached the sub-agent, so "which ones?" had no answer,
 
 ### A sub-agent is just another Agent
 
-You already have everything a sub-agent needs. It is a new `Agent` object with its own empty message list, its own system prompt and a chosen set of tools. The parent calls it through a tool named `task` (inputs: a short `description` and the complete `prompt`); the sub-agent works for as many turns as it needs; the tool returns only its final answer. All the reading stays in the sub-agent's context, and the parent gets the conclusion. Anthropic's context engineering guide describes sub-agents exploring in clean context windows and returning condensed summaries, often 1,000 to 2,000 tokens ([Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)). This is the orchestrator-workers pattern from "Building effective agents" (see the [interlude](../interlude-workflows-vs-agents.md#4-orchestrator-workers)): here the orchestrator is your agent, and delegating is just another tool call.
+You already have everything a sub-agent needs. It is a new `Agent` object with its own empty message list, its own system prompt and a chosen set of tools. The parent calls it through a tool named `task` (inputs: a short `description` and the complete `prompt`); the sub-agent works for as many turns as it needs; the tool returns only its final answer. All the reading stays in the sub-agent's context, and the parent gets the conclusion.
+
+Anthropic's context engineering guide describes sub-agents exploring in clean context windows and returning condensed summaries, often 1,000 to 2,000 tokens ([Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)). This is the orchestrator-workers pattern from "Building effective agents" (see the [interlude](../interlude-workflows-vs-agents.md#4-orchestrator-workers)): here the orchestrator is your agent, and delegating is just another tool call.
 
 ### What it costs, and when it pays
 
-Anthropic's Research feature is a lead agent that plans, then spawns sub-agents that search in parallel, each in its own context window ([How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system), June 2025). They report that agents typically use about 4 times more tokens than chat, and multi-agent systems about 15 times more; that token usage alone explained 80% of the performance differences on the BrowseComp benchmark; and that parallel sub-agents and tool calls cut research time by up to 90% for complex queries. Their conclusion: multi-agent systems suit valuable, broad tasks that split into independent parts, and are a poor fit for tightly connected work like most coding.
+Anthropic's Research feature is a lead agent that plans, then spawns sub-agents that search in parallel, each in its own context window ([How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system), June 2025). They report that agents typically use about 4 times more tokens than chat, and multi-agent systems about 15 times more; that token usage alone explained 80% of the performance differences on the BrowseComp benchmark; and that parallel sub-agents and tool calls cut research time by up to 90% for complex queries.
+
+Their conclusion: multi-agent systems suit valuable, broad tasks that split into independent parts, and are a poor fit for tightly connected work like most coding.
 
 So delegate broad, parallel, read-heavy work: searching a codebase, summarising many files, answering independent questions. Keep tightly coupled coding in one context, where one agent sees every decision it must stay consistent with.
 
@@ -57,7 +61,9 @@ So delegate broad, parallel, read-heavy work: searching a codebase, summarising 
 
 ### Parallel read-only calls
 
-That last rule makes parallelism safe. When every call in a response is read-only, nothing they do can interfere, so `execute_tool_calls` may run them in threads. If even one call can change something, run them all in order: "edit the file, then run the tests" only works in that order, and approval prompts should come one at a time. Either way, step 2's pairing rule holds: all the results go back in one user message, in the order of the calls. `concurrent.futures.ThreadPoolExecutor` gives you both, since its `map` method returns results in input order. Threads suit tool calls, which spend most of their time waiting on files, processes and the network (see the [Python toolbox](../python-toolbox.md#threadpoolexecutormap)).
+That last rule makes parallelism safe. When every call in a response is read-only, nothing they do can interfere, so `execute_tool_calls` may run them in threads. If even one call can change something, run them all in order: "edit the file, then run the tests" only works in that order, and approval prompts should come one at a time. Either way, step 2's pairing rule holds: all the results go back in one user message, in the order of the calls.
+
+`concurrent.futures.ThreadPoolExecutor` gives you both, since its `map` method returns results in input order. Threads suit tool calls, which spend most of their time waiting on files, processes and the network (see the [Python toolbox](../python-toolbox.md#threadpoolexecutormap)).
 
 ### This assumption is ageing too
 
@@ -168,7 +174,9 @@ Now play both roles in your own agent: `python -m mini_agent --model human` has 
 
 ## How real harnesses do it
 
-Claude Code subagents are Markdown files with YAML frontmatter, in `.claude/agents/` (project) or `~/.claude/agents/` (user). Only `name` and `description` are required; optional fields include `tools` (an allowlist; leave it out and all tools are inherited), `model`, `permissionMode`, `maxTurns`, `hooks` and `isolation` (a git worktree). Built-in subagents include Explore (fast read-only codebase search), Plan (read-only research during plan mode) and general-purpose (all tools). Each runs in its own context window with its own system prompt, tools and permissions. Up to 20 can run at once by default, and they can nest up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 disables nesting), where yours allow none ([subagents docs](https://code.claude.com/docs/en/sub-agents.md)). Hook input inside a subagent carries `agent_id` and `agent_type`, so hooks apply there as well ([hooks reference](https://code.claude.com/docs/en/hooks.md)).
+Claude Code subagents are Markdown files with YAML frontmatter, in `.claude/agents/` (project) or `~/.claude/agents/` (user). Only `name` and `description` are required; optional fields include `tools` (an allowlist; leave it out and all tools are inherited), `model`, `permissionMode`, `maxTurns`, `hooks` and `isolation` (a git worktree). Built-in subagents include Explore (fast read-only codebase search), Plan (read-only research during plan mode) and general-purpose (all tools).
+
+Each runs in its own context window with its own system prompt, tools and permissions. Up to 20 can run at once by default, and they can nest up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` set to 1 disables nesting), where yours allow none ([subagents docs](https://code.claude.com/docs/en/sub-agents.md)). Hook input inside a subagent carries `agent_id` and `agent_type`, so hooks apply there as well ([hooks reference](https://code.claude.com/docs/en/hooks.md)).
 
 Agent teams go further. They are experimental and off by default: one session leads, teammates each have their own context window, share a task list and message each other directly, and teams use significantly more tokens than subagents ([agent teams docs](https://code.claude.com/docs/en/agent-teams.md)). See [toy vs production](../toy-vs-production.md#subagent-nesting-and-agent-teams) for more differences.
 

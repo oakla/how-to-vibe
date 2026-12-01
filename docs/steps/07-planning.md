@@ -42,7 +42,9 @@ You get the system prompt and one sentence: the three-part request lived only in
 
 ### Why long tasks fail
 
-Long tasks fail in boring ways: the agent forgets a step, stops halfway and declares victory, or loses the plan when the context is compacted or the session ends. Anthropic's harness for long-running coding agents targets similar failures, such as declaring the job done too early and marking features done without testing them ([Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents), November 2025). An initializer agent runs once and sets up an `init.sh` script, a progress log (`claude-progress.txt`), a first git commit and a feature list in JSON: over 200 features for a claude.ai clone, each starting as failing through a `passes` field. Every later session is a coding agent that first gets its bearings (it runs `pwd`, reads the git log and the progress file), picks the highest-priority unfinished feature, works on that one feature, then commits and updates the progress file. JSON was chosen because the model was less likely to wrongly edit it than Markdown.
+Long tasks fail in boring ways: the agent forgets a step, stops halfway and declares victory, or loses the plan when the context is compacted or the session ends. Anthropic's harness for long-running coding agents targets similar failures, such as declaring the job done too early and marking features done without testing them ([Effective harnesses for long-running agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents), November 2025).
+
+An initializer agent runs once and sets up an `init.sh` script, a progress log (`claude-progress.txt`), a first git commit and a feature list in JSON: over 200 features for a claude.ai clone, each starting as failing through a `passes` field. Every later session is a coding agent that first gets its bearings (it runs `pwd`, reads the git log and the progress file), picks the highest-priority unfinished feature, works on that one feature, then commits and updates the progress file. JSON was chosen because the model was less likely to wrongly edit it than Markdown.
 
 ### A todo list the model owns
 
@@ -52,7 +54,9 @@ The tests check three design choices. The model sends the complete list every ti
 
 ### Plans a human can approve
 
-You can also read a plan before any file changes. In step 4 you made `PermissionPolicy` deny every tool that is not read-only in `"plan"` mode, and `/plan` switches it on and off. The tool list stays the same: the system prompt and the tool definitions open every request, so changing them mid-session would break the prompt cache and, with current Claude models, invalidate earlier thinking blocks (step 5's "Why append-only?" box). Instead, the CLI puts a note at the start of your next message: `[Note from the harness: Plan mode is now ON. ...]`. `todo_write` is marked `read_only=True` although it writes a file: it only touches the harness's own notes, and planning is the point of plan mode. Remember that label in step 8.
+You can also read a plan before any file changes. In step 4 you made `PermissionPolicy` deny every tool that is not read-only in `"plan"` mode, and `/plan` switches it on and off. The tool list stays the same: the system prompt and the tool definitions open every request, so changing them mid-session would break the prompt cache and, with current Claude models, invalidate earlier thinking blocks (step 5's "Why append-only?" box). Instead, the CLI puts a note at the start of your next message: `[Note from the harness: Plan mode is now ON. ...]`.
+
+`todo_write` is marked `read_only=True` although it writes a file: it only touches the harness's own notes, and planning is the point of plan mode. Remember that label in step 8.
 
 ### Scaffolding with an expiry date
 

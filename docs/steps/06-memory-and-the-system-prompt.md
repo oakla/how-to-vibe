@@ -4,9 +4,9 @@
 where the harness tells it what it cannot find out for itself.*
 
 Rough time: about 1.25 hours, plus the agent-ready-repo mission. You will build the system
-prompt from memory files, facts about the environment and an index of skills, plus the
-agent's own notes and on-demand skills. Demo: `python -m mini_agent --model demo:memory`, run
-before and after this step.
+prompt (memory files, facts about the environment, an index of skills), the agent's own notes
+and on-demand skill loading. Demo: `python -m mini_agent --model demo:memory`, run before and
+after this step.
 
 ## What you'll see at the end
 
@@ -132,11 +132,12 @@ The playground has one skill: `.mini_agent/skills/write-tests/SKILL.md`.
 
 ## Your task
 
-Everything is in `mini_agent/memory.py`; ignore notes about later steps elsewhere. Read the
-provided parts first: `_git` (runs git, returns None on failure), `make_remember_tool`,
-`parse_frontmatter`, `discover_skills` and `make_skill_tool`. The CLI already uses them: once
-your functions work, it builds the system prompt at start-up and adds the `remember` and
-`use_skill` tools.
+First run `python -m mini_agent --model demo:memory` once (answer `y` to the edit), so that
+you have the "before" to compare with. Everything is in `mini_agent/memory.py`; ignore notes
+about later steps elsewhere. Read the provided parts first: `_git` (runs git, returns None on
+failure), `make_remember_tool`, `parse_frontmatter`, `discover_skills` and `make_skill_tool`.
+The CLI already uses them: once your functions work, it builds the system prompt at start-up
+and adds the `remember` and `use_skill` tools.
 
 1. `load_memory(root, user_memory=None, max_chars=20_000)`: read the user memory file (if
    given and it exists), then AGENTS.md and CLAUDE.md in `root`, then the agent's notes
@@ -207,15 +208,15 @@ of thumb: try for 15 minutes, then the hints, then peek.
 python -m mini_agent --model demo:memory
 ```
 
-Answer `y` when it asks to edit the test file. Here are two real runs, abridged: one at the
-end of step 5, one after this step. Before:
+Answer `y` when it asks to edit the test file. Compare with your run before this step. Two
+real runs, abridged; before:
 
 ```text
 I have no project instructions, so I need to look around.
 -> list_files {}
 -> read_file {"path": "README.md"}
 -> read_file {"path": "test_temperature.py"}
--> edit_file {"path": "test_temperature.py", "old_text": "def test_describe(celsius, word):\n    assert describe(celsius) == word\n", "new_text": "def test_describe(celsius,...}
+-> edit_file {"path": "test_temperature.py", "old_text": ...}
 -> run_command {"command": "pytest"}
 I guessed the test command (`pytest`) and the units (Celsius, from the code), since nothing tells me. I added a boundary test for describe().
 ```
@@ -226,7 +227,7 @@ After:
 From the project memory (AGENTS.md): run the tests with `python -m pytest -q`; temperatures are in degrees Celsius. For the new test I'll load the write-tests skill first.
 -> use_skill {"name": "write-tests"}
 -> read_file {"path": "test_temperature.py"}
--> edit_file {"path": "test_temperature.py", "old_text": "def test_describe(celsius, word):\n    assert describe(celsius) == word\n", "new_text": "def test_describe(celsius,...}
+-> edit_file {"path": "test_temperature.py", "old_text": ...}
 -> run_command {"command": "python -m pytest -q"}
 Added test_describe_boundaries next to the other describe tests, and it passes. (The f_to_c test still fails: that is a separate bug.)
 ```
@@ -258,7 +259,8 @@ Be the model in your own agent: start `python -m mini_agent --model human`, and 
 to remember that you prefer British spelling. As the model, call
 `/tool remember note="The user prefers British spelling."`, approve it, and finish the turn.
 At `you >`, type `/system`: the note is not there. Type `/clear`, then `/system` again: it now
-appears under "## From the agent's own notes (.mini_agent/memory.md)".
+appears under "## From the agent's own notes (.mini_agent/memory.md)". (The git lines in
+`<environment>` describe the course repository, because `playground/` sits inside it.)
 
 ## How real harnesses do it
 
@@ -299,15 +301,14 @@ See the real thing: [practice/missions/agent-ready-repo.md](../../practice/missi
 
 <details><summary>Answers</summary>
 
-1. People's instructions are the trusted part. The notes are written by the model and might
-   be wrong or planted by an injection, so they come last and are labelled, where a human can
-   spot them.
+1. People's instructions are the trusted part. The model's notes might be wrong or planted
+   by an injection, so they come last, labelled, where a human can spot them.
 2. Memory poisoning that spreads: an injected note lands in a committed file and reaches every
    teammate's agent. The file also grows until it is followed less reliably.
 3. In the next session, or after `/clear`: the system prompt is frozen for a session, to keep
    the cache and the thinking signatures valid.
-4. Progressive disclosure: full instructions would cost tokens on every request even when
-   unused, while the index costs one line per skill.
+4. Progressive disclosure: full instructions would cost tokens on every request, used or
+   not; the index costs one line per skill.
 
 </details>
 

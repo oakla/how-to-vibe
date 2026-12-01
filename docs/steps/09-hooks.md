@@ -50,7 +50,7 @@ The rule was in the prompt, and the model (you) broke it. The only check was a h
 
 ### Suggestions and guarantees
 
-Claude Code's documentation splits instructions in two. Prompts, CLAUDE.md and skills are instructions Claude may or may not follow; hooks, permission deny rules, the sandbox and managed settings are enforced by the harness every time ([Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)). A hook cannot forget, and it cannot be talked out of anything.
+Claude Code's documentation splits instructions in two. Prompts, CLAUDE.md and skills are instructions Claude may or may not follow; hooks, permission deny rules, the sandbox and managed settings are enforced by the harness every time ([Best practices for Claude Code](https://code.claude.com/docs/en/best-practices)). A hook is deterministic: it cannot forget, and it cannot be talked out of anything.
 
 ### Three events
 

@@ -114,16 +114,17 @@ needed: the long-task demo ends by admitting it should have searched first.
 
 > **Why append-only?**
 >
-> Real Claude models return thinking blocks, and each one carries a [signature](../glossary.md#signature) bound to
-> everything before it: the system prompt, the tools and every earlier message. Change any of
-> that and the signature no longer matches. On API accounts created on or after 31 August
-> 2026, sending such a block back is a 400 error (older accounts can opt in to the same
-> check). So after compaction, `strip_thinking` removes the thinking blocks from the turns you
-> keep. The same discipline keeps the prompt cache warm: freeze the system prompt and the tools
-> for the session, announce changes by appending a message (as `/mode` does), and never edit
-> old turns. Compaction is the one deliberate rewrite, and it costs a cache miss each time, so
-> you compact near the limit, not every turn. The fake models in this course check signatures
-> too, so forgetting `strip_thinking` stops the long-task demo with:
+> Real Claude models return thinking blocks, and each one carries a
+> [signature](../glossary.md#signature) bound to everything before it: the system prompt, the
+> tools and every earlier message. Change any of that and the signature no longer matches. On
+> API accounts created on or after 31 August 2026, sending such a block back is a 400 error
+> (older accounts can opt in to the same check). So after compaction, `strip_thinking` removes
+> the thinking blocks from the turns you keep. The same discipline keeps the prompt cache warm:
+> freeze the system prompt and the tools for the session, announce changes by appending a
+> message (as `/mode` does), and never edit old turns. Compaction is the one deliberate
+> rewrite, and it costs a cache miss each time, so you compact near the limit, not every turn.
+> The fake models in this course check signatures too, so forgetting `strip_thinking` stops
+> the long-task demo with:
 >
 > ```text
 > Error: InvalidRequest: messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation: something before it (the system prompt, the tools or an earlier message) changed. Keep the history append-only, or remove the thinking blocks from turns you rewrite.
@@ -280,14 +281,13 @@ summarises on demand (you can say what to focus on), `/autocompact` sets how ful
 gets first, and `/context` shows what fills it. After compaction it re-injects CLAUDE.md, its
 auto memory, the plan and the skill descriptions from disk, and re-reads up to five recently
 modified files ([context window docs](https://code.claude.com/docs/en/context-window.md)):
-your `reinject`, on a larger scale. Its best-practices page says most current models have 1M-token windows and
-compact automatically, so running out of context is rare, and still recommends `/clear`
-between tasks for focus and cost ([best practices](https://code.claude.com/docs/en/best-practices)).
+your `reinject`, on a larger scale. Its best-practices page says most current models have
+1M-token windows and compact automatically, so running out of context is rare, and still
+recommends `/clear` between tasks for focus and cost
+([best practices](https://code.claude.com/docs/en/best-practices)).
 
-If you build on the Messages API yourself, server-side compaction and context editing are
-available (in beta at the time of writing), each response's `usage` reports
-`cache_read_input_tokens` and `cache_creation_input_tokens` next to the normal counts, and a
-token-counting endpoint gives exact numbers before you send a request.
+On the Messages API, each response's `usage` also reports `cache_read_input_tokens` and
+`cache_creation_input_tokens`, so you can watch caching at work.
 
 Machinery like this also goes stale. Anthropic built context resets for Sonnet 4.5, which
 tended to wrap up early as it neared what it believed was its context limit ("context
@@ -327,8 +327,6 @@ good summary of its first half have kept, and what would you have dropped on pur
 - Add context editing: before compacting, replace the content of tool results older than the
   last few turns with a short placeholder. How often do you still need compaction? (Editing
   rewrites history too: strip the thinking blocks.)
-- With an API key, compare `response["usage"]["input_tokens"]` with `estimate_tokens` for a
-  few turns. Why is the estimate low? (It leaves out the tool definitions.)
 - Write a better `SUMMARY_PROMPT` and compare summaries of the long-task transcript. You are
   the grader.
 - Read Chroma's [Context Rot](https://research.trychroma.com/context-rot) report.
