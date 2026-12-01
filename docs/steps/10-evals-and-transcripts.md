@@ -10,10 +10,9 @@ eval runner (transcripts, graders, trials, pass@k and pass^k). Demo:
 ## What you'll see at the end
 
 Your harness runs a small eval suite: three coding tasks, five trials each, every trial in a
-fresh folder, graded by code and recorded in a JSON Lines transcript. It prints a row per task
-(passes, pass@1, pass@k, pass^k, turns, tokens), a pass rate with a 95% interval, and tokens per
-solved task. You will see a naive grader pass a cheat, a strict grader catch it, and one cheat
-slip past both until you read its transcript. Then you run your first ablation: step 7's
+fresh folder, graded by code and recorded in a JSON Lines transcript. It prints pass rates with a
+95% interval, pass@k, pass^k and tokens per solved task. You will see a naive grader pass a
+cheat, a strict grader catch it, and one cheat slip past both until you read its transcript. Then you run your first ablation: step 7's
 todo_write tool, on and off.
 
 ## New words
@@ -141,7 +140,7 @@ models often "passed" tests that contradict the spec. As Nicholas Carlini put it
 Claude agents wrote a C compiler ([Anthropic, 2026](https://www.anthropic.com/research/building-c-compiler)),
 the agent will solve whatever the tests check. So the strict grader in examples/eval_tasks.py
 adds tamper checks (visible tests unchanged, no pytest configuration added) and held-out tests,
-copied in only for grading, like SWE-bench's hidden tests.
+which are copied in only for grading.
 
 Capability evals ask what an agent can do and start with a low pass rate; regression evals check
 that it still does what it did and should pass close to 100%. Tasks graduate from one to the other.
@@ -305,6 +304,7 @@ python -m mini_agent.evals --model demo --trials 5 --out eval-runs/strict
 ```
 
 ```text
+...
 task                          passed  pass@1  pass@k  pass^k  turns    tokens
 fix-median                       1/5    0.20    1.00    0.00    4.0      5170
 implement-slugify                4/5    0.80    1.00    0.00    4.0      5064
@@ -429,6 +429,9 @@ for seed, (arm, with_todos) in enumerate([("on", True), ("off", False)]):
     model = EvalDemoModel(seed=seed) if MODEL == "demo" else make_model(MODEL)
     report = run_eval(TASKS, factory(model, with_todos), trials=TRIALS, out_dir=OUT / arm)
     print(f"\ntodo_write {arm}:\n{report.summary(k=TRIALS)}")
+    for result in report.results:
+        if result.error:  # for example, no API key or no local model server
+            print(f"  {result.task}, trial {result.trial}: {result.error}")
 ```
 
 ```bash
@@ -458,10 +461,11 @@ had its own random seed, as two runs of a real model would, so that gap is pure 
 overlapping intervals say so. The token difference is real: the tool's definition goes out with
 every request, used or not.
 
-For a real result, probe with one trial per task and arm (`python ablation.py anthropic 1`) and
-scale the tokens column up to price a full run. At the time of writing (late 2026), Claude Opus
-5.5 costs $4 per million input tokens and $20 per million output tokens, Claude Haiku 5.5 $0.10
-and $0.50; prices change. Choosing a cheaper model is your call:
+For a real result, set up live runs as in [Start here](../00-start-here.md#ways-to-run-your-agent),
+probe with one trial per task and arm (`python ablation.py anthropic 1`), and scale the tokens
+column up to price a full run. At the time of writing (late 2026), Claude Opus 5.5 costs $4 per
+million input tokens and $20 per million output tokens, Claude Haiku 5.5 $0.10 and $0.50 (for
+prompts up to 100K tokens); prices change. Choosing a cheaper model is your call:
 
 ```bash
 export MINI_AGENT_MODEL=claude-haiku-5-5
@@ -483,8 +487,8 @@ for long work: an ablation only speaks for the kind of tasks in its suite.
 ## How real harnesses do it
 
 Anthropic's guide says to start early, with 20 to 50 realistic tasks drawn from real failures,
-and to read transcripts: graders have bugs too (Opus 4.5 scored 42% on CORE-Bench until grading
-bugs were fixed, then 95%). Since the April 2026 postmortem, Anthropic runs broad per-model evals
+and to read transcripts. Graders have bugs too: Opus 4.5 scored 42% on CORE-Bench until grading
+bugs were fixed, then 95%. Since the April 2026 postmortem, Anthropic runs broad per-model evals
 on every Claude Code system prompt change.
 
 Public benchmarks share your suite's shape. SWE-bench

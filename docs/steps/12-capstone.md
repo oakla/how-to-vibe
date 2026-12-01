@@ -39,7 +39,7 @@ it better.
 Costs depend on the model you pick and on how many trials you run. Before any paid run, do one
 trial of one task, read the tokens it used, and multiply up. At the time of writing (late 2026),
 Claude Opus 5.5 costs $4 per million input tokens and $20 per million output tokens, Claude
-Haiku 5.5 $0.10 and $0.50; prices change, so check them first.
+Haiku 5.5 $0.10 and $0.50 (for prompts up to 100K tokens); prices change, so check them first.
 
 ### A. Extend the harness
 
@@ -61,9 +61,9 @@ Make `python -m mini_agent --resume run.jsonl` carry on where a session stopped.
 cannot do that yet: it has no event for the user's messages, and it keeps the text of thinking
 blocks but not their signatures. Decide what a resumable log must hold, add the missing events,
 and rebuild `agent.messages` from them. Anthropic's
-[Managed Agents](https://www.anthropic.com/research/managed-agents) post describes the same idea:
-a session is an append-only event log kept outside the context window, and the context is
-rebuilt from it. Drop thinking blocks you cannot restore, as compaction does, and keep every
+[Managed Agents](https://www.anthropic.com/research/managed-agents) post draws the same line
+between the record and the context: there, a session is an append-only event log kept outside
+the context window. Drop thinking blocks you cannot restore, as compaction does, and keep every
 `tool_use` paired with its `tool_result`.
 
 Done when a human-mode session survives quitting and resuming, and tests show that rebuilt
