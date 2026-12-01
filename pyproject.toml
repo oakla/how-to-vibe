@@ -1,0 +1,15 @@
+[project]
+name = "how-to-vibe"
+version = "0.1.0"
+description = "A hands-on course in agentic coding: build your own coding agent, then use real ones well."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+live = ["anthropic>=2.13"]
+test = ["pytest>=7.4"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"

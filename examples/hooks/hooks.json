@@ -1,0 +1,11 @@
+{
+  "pre_tool_use": [
+    {"matcher": "write_file|edit_file", "command": "\"{python}\" \"{hooks_dir}/protect_tests.py\""}
+  ],
+  "post_tool_use": [
+    {"matcher": "write_file|edit_file", "command": "\"{python}\" \"{hooks_dir}/run_tests_after_edit.py\""}
+  ],
+  "stop": [
+    {"command": "\"{python}\" \"{hooks_dir}/require_tests_pass.py\""}
+  ]
+}
