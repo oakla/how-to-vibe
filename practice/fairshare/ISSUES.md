@@ -61,8 +61,8 @@ Carol pays Alice 0.00
 Carol is told to pay Alice 0.00.
 
 One more, starting again with a fresh group (delete `fairshare.json` first).
-Alice pays 10.00 and Bob pays 20.00, so each share is exactly 10.00 and
-Alice should be even:
+Alice pays 10.00 and Bob pays 20.00. Alice has paid exactly her third of the
+30.00, yet her balance comes out as a negative zero:
 
 ```bash
 python -m fairshare init Alice Bob Carol
@@ -83,10 +83,11 @@ Carol  -10.00
   the others owe exactly that much.
 - `settle` pays out exactly what `balances` shows, and never suggests a
   payment of 0.00.
-- Someone who is even is shown as `+0.00`, never `-0.00`.
+- A balance is never shown as `-0.00`.
 
 When an amount can't be split evenly, it's fine for one person to pay a cent
-more than the others.
+more than the others. So in the last example Alice may well end up a cent
+either side of zero, which is fine; a negative zero never is.
 
 ---
 
@@ -135,7 +136,9 @@ Bob pays Alice 4.00
 Carol pays Alice 4.00
 ```
 
-The same thing happens with spaces. A fresh group again:
+### The same with spaces
+
+A fresh group again, and this time the problem is the space after the comma:
 
 ```bash
 python -m fairshare init Alice Bob Carol
@@ -169,8 +172,8 @@ everywhere, however they are typed.
 
 Labels: feature
 
-Not every cost should be split equally. Alice and her partner use the car
-twice as much as Bob, so Alice should pay two thirds of the petrol.
+Not every cost should be split equally. Alice uses the car twice as much as
+Bob, so she should pay two thirds of the petrol.
 
 Proposed: a `--shares` option for `add`, with whole-number weights:
 
@@ -180,9 +183,10 @@ python -m fairshare add Bob 30 petrol --shares "Alice=2,Bob=1"
 
 ### Acceptance criteria
 
-- The cost is divided in proportion to the weights. In the example Alice's
-  part is 20.00 and Bob's is 10.00, so afterwards `balances` shows Alice
-  -20.00 and Bob +20.00 (Carol is not involved).
+- The cost is divided in proportion to the weights. In a fresh group of
+  Alice, Bob and Carol, the example gives Alice a part of 20.00 and Bob a
+  part of 10.00, so `balances` then shows Alice -20.00, Bob +20.00 and
+  Carol +0.00.
 - Only the people listed in `--shares` share the cost.
 - Weights must be whole numbers of 1 or more, and every name must be in the
   group. Otherwise the command prints a clear error and records nothing.

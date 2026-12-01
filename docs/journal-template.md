@@ -1,11 +1,11 @@
 # Journal template
 
-> **How to use this template (delete this box after copying).** Copy this file to the root of your
-> fork of the course as `JOURNAL.md`, commit it, and add one entry at the end of each unit. Each
-> entry has one prompt. Answer it with evidence first (a transcript excerpt, test output, a diff,
-> token numbers) and then a few sentences that explain the evidence in harness terms. The
-> [glossary](glossary.md) has the words; the [self-assessment](self-assessment.md) is part of
-> the U0 and U12 entries. From the repository root:
+> **How to use this template.** Copy this file to the root of your fork of the course as
+> `JOURNAL.md` (then delete this title and this box from the copy), commit it, and add one entry at
+> the end of each unit. Each entry has one prompt. Answer it with evidence first (a transcript
+> excerpt, test output, a diff, token numbers), then a few sentences that explain the evidence in
+> harness terms. The [glossary](glossary.md) has the words; the [self-assessment](self-assessment.md)
+> is part of the U0 and U12 entries. To copy the file, run this from the repository root:
 >
 > ```bash
 > cp docs/journal-template.md JOURNAL.md
@@ -33,9 +33,10 @@
 
 ## Assumptions my harness makes
 
-Anthropic's engineers put it this way: every component in a harness encodes an assumption about
-what the model cannot do on its own, and those assumptions go stale as models improve. Add a row
-whenever you build a component, and say how you could test whether a stronger model still needs it.
+An Anthropic engineering post (March 2026) puts it this way: every component in a harness
+encodes an assumption about what the model cannot do on its own. Those assumptions go stale as
+models improve. Add a row whenever you build a component, and say how you could test whether a
+stronger model still needs it.
 
 | Unit | Component | What it assumes the model cannot do on its own | How I could test whether it is still needed |
 |---|---|---|---|
@@ -66,7 +67,7 @@ In harness terms:
 
 > Paste the history after three turns of `python -m mini_agent.chat --model human`, or
 > the output of the planted-memory experiment (`python examples/plant_a_memory.py`). Point to the
-> line that proves the model is stateless.
+> line that shows the model is stateless.
 
 Date:
 
@@ -129,9 +130,9 @@ In harness terms:
 
 ### U5: Context is a budget
 
-> Paste context numbers from before and after a compaction (`/context` in your agent,
-> or in Claude Code), or the summary you wrote when you played the summariser. What did the summary
-> lose that was needed later?
+> Paste the line where your agent reported a compaction (`[context compacted: ...]`), `/context`
+> numbers from before and after one, or the summary you wrote when you played the summariser. What
+> did the summary lose that was needed later?
 
 Date:
 

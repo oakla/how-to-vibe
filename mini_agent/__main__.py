@@ -231,7 +231,7 @@ class Session:
                 argv = shlex.split(command, posix=(os.name != "nt"))
             client = MCPClient(argv)
             try:
-                client.initialize()
+                client.discover()
                 server = re.sub(r"\W+", "_", client.server_info.get("name", "server")).strip("_") or "server"
                 for tool in mcp_tools(client, prefix=f"mcp__{server}__", trusted=args.trust_mcp):
                     tools.add(tool if self.status[4] or tool.read_only else ask_first(tool, ui))

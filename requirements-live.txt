@@ -1,0 +1,3 @@
+# Optional: only needed to run your agent against Claude (live mode; API use costs money).
+# Install with: python -m pip install -r requirements-live.txt
+anthropic>=2.13

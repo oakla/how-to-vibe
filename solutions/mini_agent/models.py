@@ -512,7 +512,7 @@ DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
 
 
 class AnthropicModel:
-    """Claude, through the official `anthropic` Python SDK (pip install anthropic).
+    """Claude, through the official `anthropic` Python SDK (pip install -r requirements-live.txt).
 
     Settings (environment variables, all optional):
         ANTHROPIC_API_KEY     your API key (the SDK also accepts an `ant auth login` profile)
@@ -540,7 +540,7 @@ class AnthropicModel:
                 import anthropic
             except ImportError:
                 raise RuntimeError("The anthropic package is not installed. "
-                                   "Run: pip install anthropic") from None
+                                   "Run: python -m pip install -r requirements-live.txt") from None
             client = anthropic.Anthropic()
         self.client = client
         self.model = model or os.environ.get("MINI_AGENT_MODEL") or DEFAULT_ANTHROPIC_MODEL
@@ -735,6 +735,13 @@ def resolve_model_name(name: str) -> tuple[str, str | None]:
         return name, None
     if has_anthropic_credentials():
         return "anthropic", None
+    try:
+        import anthropic  # noqa: F401
+    except ImportError:
+        if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+            return "human", (NO_KEY_MESSAGE.replace("No Anthropic API credentials found",
+                                                    "You have an API key but not the anthropic package")
+                             + "\nTo use Claude: python -m pip install -r requirements-live.txt")
     return "human", NO_KEY_MESSAGE
 
 

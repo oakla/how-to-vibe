@@ -1,0 +1,19 @@
+{
+  "about": "SHA-256 of every tests/*.py file (line endings normalised to LF), written by python course.py regen. course.py warns when a test file no longer matches.",
+  "sha256": {
+    "conftest.py": "ebf4cd6270dd208dda1a8123a55c9fbf9a749547930c66ee508fb2af1dc5364f",
+    "helpers.py": "45ab86a55b20ca1ed7796d6bfeec6313b5f877c3ce3c8abd4243a3d16efff8f8",
+    "test_provided.py": "9dc258cb04d21e61516817752ad3d97ab26a2d77f9925a580e0a7fa91ff8705c",
+    "test_step01_chat.py": "6085d1298610d9ec636c6f22c5d9609ab397e8a7f7c1f4527a68b65e63b19a4b",
+    "test_step02_agent_loop.py": "3869960d46ca2339a64a9a3ed7ff2cd9c87ec8387a9e11a070a5919eeb5049f8",
+    "test_step03_coding_tools.py": "d28cb407b85df109fc11ebdb3881583db8ec4340c01c7a1c11b4ef1695df476c",
+    "test_step04_permissions.py": "6da147158d548a329f60fd6831366eb3a8479feb3df23c066ea83461ac06f815",
+    "test_step05_context.py": "7041d23ec774a2c5bf561c6d462d42b4192faa31a00ba7f9503b8c5eb8db6449",
+    "test_step06_memory.py": "d5d63360bd21db5116f7e55546ed82a9f752136b50c56d2902ae99dd37aec5cc",
+    "test_step07_planning.py": "84b22d6001d0a205b2b2750877ff387038477da35b722743b5dfe2c9e538f97b",
+    "test_step08_subagents.py": "90015e006385cbffb203c9754a34630f23b934093fa7efacb0e061f003524239",
+    "test_step09_hooks.py": "57fa762f4ab23b0eaa8334b106ba2f02b38e9075918d893c74f6a239cbb2532c",
+    "test_step10_evals.py": "68122f3ab6985b52a8afefa772ff811c072474c37204edd3419b50b18ddcde2d",
+    "test_step11_mcp.py": "2135462d0b8e06cf737de0541482f1a20eef4209e1d65c9d3a84c725af66c80f"
+  }
+}

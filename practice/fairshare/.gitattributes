@@ -1,0 +1,2 @@
+# Keep line endings the same (LF) on every operating system.
+* text=auto eol=lf

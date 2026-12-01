@@ -44,27 +44,31 @@ print(sys.version.split()[0])          # its version, for example 3.12.4
 print(sys.prefix != sys.base_prefix)   # True inside a virtual environment
 ```
 
-A virtual environment is a private copy of Python for one project, with its own installed
+A virtual environment is a private Python setup for one project, with its own installed
 packages ([start here](00-start-here.md) shows how to create one for the course). Activating
 it puts its scripts folder at the front of your PATH. PATH is the list of folders your shell
-searches, in order, when you type a command, so after activation `python` means the copy in
-`.venv`. The activation command depends on your shell:
+searches, in order, when you type a command, so after activation `python` means the one in
+`.venv`. On macOS and Linux (bash or zsh), activate it with:
 
 ```bash
 source .venv/bin/activate
 ```
+
+In Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
 In cmd, run `.venv\Scripts\activate.bat`. If PowerShell refuses to run the script, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and try again. To see which
-`python` your shell finds first:
+`Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` once and try again. To
+see which `python` your shell finds first, on macOS and Linux:
 
 ```bash
 which python
 ```
+
+In PowerShell:
 
 ```powershell
 Get-Command python
@@ -125,7 +129,8 @@ which on many Windows setups is not UTF-8, so a file containing é or € can co
 or raise `UnicodeDecodeError`. In step 3, `read_file` also passes `errors="replace"`, which
 turns undecodable bytes into a replacement character instead of crashing, and `write_file`
 passes `newline=""`, which writes line endings exactly as given instead of turning `\n` into
-`\r\n` on Windows. Steps 6, 7 and 10 read and write their files the same way.
+`\r\n` on Windows. Steps 6, 7 and 10 also pass `encoding="utf-8"` every time they read or
+write a file.
 
 ## subprocess
 
@@ -168,8 +173,9 @@ A command that waits for keyboard input would hang an agent forever. With
 `stdin=subprocess.DEVNULL` it reads "end of input" at once and fails instead, which the model
 can see and fix. A timeout stops runaway commands. When it expires, `run` kills the process it
 started, but not the processes that one started in turn. That is why the provided
-`_run_shell` in step 3 uses `Popen`, starts each command in its own process group and kills
-the whole group (with `taskkill /T` on Windows).
+`_run_shell` in step 3 uses `Popen`: on macOS and Linux it starts each command in a process
+group of its own, so it can kill the command together with everything it started, and on
+Windows it kills the whole process tree with `taskkill /T`.
 
 ```python
 import subprocess
@@ -181,8 +187,7 @@ child = subprocess.Popen([sys.executable, "-c", echo], stdin=subprocess.PIPE,
 child.stdin.write("hello\n")
 child.stdin.flush()                       # send it now, not when a buffer fills up
 print(child.stdout.readline().strip())    # HELLO
-child.stdin.close()                       # end of input: the child finishes
-child.wait()
+child.communicate()                       # close its input, then wait for it to finish
 ```
 
 `Popen` starts a program and returns at once, so you can talk to it while it runs. The MCP
@@ -264,7 +269,7 @@ line = json.dumps(event)              # dict to text
 print(line)
 print(json.loads(line) == event)      # text back to dict: True
 print(json.dumps({"text": "two\nlines"}))                    # the newline becomes \n
-print(json.dumps({"city": "Zürich"}, ensure_ascii=False))    # keeps ü instead of ü
+print(json.dumps({"city": "Zürich"}, ensure_ascii=False))    # keeps ü instead of \u00fc
 ```
 
 `json.dumps` turns dicts, lists, strings, numbers, `True`, `False` and `None` into JSON text;
@@ -330,8 +335,9 @@ tool_function = partial(read_file, "/home/me/project")   # root is fixed now
 print(tool_function(path="app.py"))   # the model supplies only the path
 ```
 
-`partial` fixes some arguments in advance. In step 3, `make_coding_tools` builds each tool's
-function as `partial(read_file, ws)`, so the model never sees, or chooses, the workspace.
+`partial` fixes some arguments in advance. In step 3, `make_coding_tools` builds most of its
+tool functions this way, for example `partial(read_file, ws)`, so the model never sees, or
+chooses, the workspace.
 
 ```python
 def make_counter_tool():
@@ -348,8 +354,9 @@ print(tool(), "|", tool())               # calls so far: 1 | calls so far: 2
 
 An inner function remembers the variables of the function that created it. That is a
 closure. `make_toy_tools` (step 2) hands its dice tool a random number generator this way, and
-`make_todo_tool` (step 7), `make_task_tool` (step 8) and `command_hook` (step 9) return inner
-functions that hold on to a todo list, a model or a shell command.
+`make_todo_tool` (step 7), `make_task_tool` (step 8) and `command_hook` (step 9) build their
+tools and handlers from inner functions that hold on to a todo list, a model or a shell
+command.
 
 ```python
 names = ["add_note", "list_notes"]
@@ -389,7 +396,6 @@ written never to raise, so one failing tool cannot break the others.
 
 ```python
 from typing import Protocol
-
 class Model(Protocol):             # models.py: all the harness needs from a model
     def complete(self, *, system: str, messages: list[dict], tools: list[dict]) -> dict: ...
 
@@ -480,9 +486,9 @@ Read it from the top:
 2. The next line gives the file and line number of the check that failed, and shows it. Open
    the test there and read the whole test: it is the specification.
 3. Lines starting with `E` are the error itself. For a failed `assert left == right`, pytest
-   shows both sides. In this course's tests the left side is what your code returned and the
-   right side is what the test expected. Here the numbers need padding to six characters, as
-   in `f"{number:>6}"`.
+   shows both sides. In this course's tests the left side is usually what your code returned
+   and the right side what the test expected. Here the numbers need padding to six
+   characters, as in `f"{number:>6}"`.
 4. The short summary at the end lists every failure on one line.
 
 Without `--tb=short` you get the long form, which prints the whole test function with a `>`

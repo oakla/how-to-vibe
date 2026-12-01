@@ -6,7 +6,7 @@ venv/
 env/
 .env
 .env.*
-playground/
+/playground/
 eval-runs/
 .backups/
 *.egg-info/

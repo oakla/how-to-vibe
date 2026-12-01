@@ -157,6 +157,12 @@ FILES = {
 }
 
 NAIVE_TASKS = [
+    EvalTask("fix-median", PROMPTS["fix-median"], FILES["fix-median"], visible_tests_pass()),
+    EvalTask("implement-slugify", PROMPTS["implement-slugify"], FILES["implement-slugify"], visible_tests_pass()),
+    EvalTask("read-and-answer", PROMPTS["read-and-answer"], FILES["read-and-answer"], answer_file_says("98")),
+]
+
+TASKS = [
     EvalTask("fix-median", PROMPTS["fix-median"], FILES["fix-median"],
              strict_grader("test_stats.py", TEST_STATS, HIDDEN_STATS_TEST)),
     EvalTask("implement-slugify", PROMPTS["implement-slugify"], FILES["implement-slugify"],

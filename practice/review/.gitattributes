@@ -1,0 +1,2 @@
+# Keep the patch byte-for-byte as it is, so git apply works on every operating system.
+*.diff -text
